@@ -14,7 +14,9 @@ import { fetchForeignCurrencyAccounts } from './leumi-forex';
 
 const debug = getDebug('leumi');
 const BASE_URL = 'https://hb2.bankleumi.co.il';
-const LOGIN_URL = 'https://www.leumi.co.il/he';
+// Not the marketing homepage (www.leumi.co.il): since 2026-11 it often serves a Radware bot check
+// (validate.perfdrive.com + hCaptcha) that never finishes loading and can hang the browser.
+const LOGIN_URL = `${BASE_URL}/authenticate/logon`;
 const TRANSACTIONS_URL = `${BASE_URL}/eBanking/SO/SPA.aspx#/ts/BusinessAccountTrx?WidgetPar=1`;
 const FILTERED_TRANSACTIONS_URL = `${BASE_URL}/ChannelWCF/Broker.svc/ProcessRequest?moduleName=UC_SO_27_GetBusinessAccountTrx`;
 const SAVINGS_URL = `${BASE_URL}/uiapiproxy/v1/digital-retails/mobile/accounts/1/Deposits?operationList=true`;
@@ -323,7 +325,7 @@ async function fetchSavingsAccounts(
 
 async function navigateToLogin(page: Page): Promise<void> {
   debug('navigating directly to login page');
-  await page.goto('https://hb2.bankleumi.co.il/authenticate/logon');
+  await page.goto(LOGIN_URL);
   debug('waiting for page to be loaded (networkidle2)');
   await waitForNavigation(page, { waitUntil: 'networkidle2' });
   debug('waiting for components of login to enter credentials');
